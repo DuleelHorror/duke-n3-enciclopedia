@@ -52,7 +52,7 @@ function paso(maxm) {
 }
 function figura(f, W, H, grande) {
   // Duke al lado SOLO si se marca la casilla (2026-12-16, el usuario: "oculta la figura de duke")
-  var conDuke = !!(document.getElementById('ver-duke') || {}).checked;
+  var conDuke = !!(document.getElementById('ver-duke') || {}).checked && !f.escala_dudosa;   // a escala o nada
   var duke = D.duke.m, dukeAsp = conDuke ? DUKE_ASP : 0;
   var alto = f.alto ? f.alto.m : null;
   var simb = SIMB[f.tipo] || 'pend-ser';
@@ -212,7 +212,8 @@ function abre(f) {
       '<div class="marco">' + figura(f, 440, 520, true) + '</div>' +
       '<p class="pie-foto">' + esc(textoTam(f)) +
         '<small>' + (f.imagen ? esc(f.imagen_o || 'foto del juego') : 'Foto del juego pendiente (fase B): silueta neutra a su altura') +
-        (f.alto ? ' · medido con ' + esc(f.alto.actor) : '') + '</small></p>' +
+        (f.alto ? ' · medido con ' + esc(f.alto.actor) : '') +
+        (f.escala_dudosa ? '<br>sin Duke al lado: tamaño por confirmar (' + esc(f.escala_dudosa) + ')' : '') + '</small></p>' +
     '</div><div>' +
       '<h3>Ficha técnica</h3><dl class="ficha">' + ficha.join('') + fila('Actores', actores) + '</dl>' + doc +
       '<h3>Qué hace</h3><div class="texto">' + parrafos(f.hace, 'Sin descripción de lo que hace todavía.') + '</div>' +
