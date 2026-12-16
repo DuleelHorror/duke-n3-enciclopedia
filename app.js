@@ -51,19 +51,22 @@ function paso(maxm) {
   return 500;
 }
 function figura(f, W, H, grande) {
-  var duke = D.duke.m;
+  // Duke al lado SOLO si se marca la casilla (2026-12-16, el usuario: "oculta la figura de duke")
+  var conDuke = !!(document.getElementById('ver-duke') || {}).checked;
+  var duke = D.duke.m, dukeAsp = conDuke ? DUKE_ASP : 0;
   var alto = f.alto ? f.alto.m : null;
   var simb = SIMB[f.tipo] || 'pend-ser';
   var asp = f.imagen ? (f.imagen_aspecto || VB[simb][0] / VB[simb][1]) : VB[simb][0] / VB[simb][1];
   var sup = grande ? 34 : 10, inf = grande ? 26 : 8, regla = grande ? 58 : 0, hueco = grande ? 30 : 8;
   var eM = alto || duke;
-  var maxm = Math.max(duke, eM) * (grande ? 1.1 : 1.04);
+  var maxm = (conDuke ? Math.max(duke, eM) : eM) * (grande ? 1.1 : 1.04);
   var k = (H - sup - inf) / maxm;                    // pixeles por metro (la MISMA para los dos)
-  var kAncho = (W - regla - 2 * hueco - 6) / (eM * asp + duke * DUKE_ASP);
+  if (!conDuke) hueco = 0;
+  var kAncho = (W - regla - 2 * (grande ? 30 : 8) - 6) / (eM * asp + duke * dukeAsp);
   if (kAncho < k) k = kAncho;                        // si no cabe a lo ancho, se encoge TODO (la escala sigue igual)
   var Hv = grande ? Math.min(H, Math.ceil(sup + inf + maxm * k)) : H;   // si manda el ancho, sin el hueco de arriba
   var suelo = H - inf;
-  var eH = eM * k, eW = eH * asp, dH = duke * k, dW = dH * DUKE_ASP;
+  var eH = eM * k, eW = eH * asp, dH = duke * k, dW = dH * dukeAsp;
   var total = eW + hueco + dW;
   var x0 = grande ? regla + hueco + Math.max(0, (W - regla - hueco - total) / 2) : Math.max(0, (W - total) / 2);
   var xE = x0, xD = x0 + eW + hueco;
@@ -81,7 +84,7 @@ function figura(f, W, H, grande) {
   s.push('<line class="suelo" x1="' + (grande ? regla - 14 : 0) + '" y1="' + suelo + '" x2="' + W + '" y2="' + suelo + '"/>');
   if (grande) {   // cotas de los dos altos
     var yE = (suelo - eH).toFixed(1), yD = (suelo - dH).toFixed(1);
-    s.push('<line class="cota" x1="' + (regla - 8) + '" y1="' + yD + '" x2="' + (xD + dW + 4).toFixed(1) + '" y2="' + yD + '"/>');
+    if (conDuke) s.push('<line class="cota" x1="' + (regla - 8) + '" y1="' + yD + '" x2="' + (xD + dW + 4).toFixed(1) + '" y2="' + yD + '"/>');
     if (alto) s.push('<line class="cota" x1="' + (regla - 8) + '" y1="' + yE + '" x2="' + (xE + eW + 4).toFixed(1) + '" y2="' + yE + '"/>');
   }
   var yTop = suelo - eH;
@@ -96,12 +99,12 @@ function figura(f, W, H, grande) {
              (alto ? 'FOTO PENDIENTE' : 'SIN MEDIR') + '</text>');
     }
   }
-  s.push('<use class="duke" href="#duke" x="' + xD.toFixed(1) + '" y="' + (suelo - dH).toFixed(1) + '" width="' + dW.toFixed(1) +
+  if (conDuke) s.push('<use class="duke" href="#duke" x="' + xD.toFixed(1) + '" y="' + (suelo - dH).toFixed(1) + '" width="' + dW.toFixed(1) +
          '" height="' + dH.toFixed(1) + '"/>');
   if (grande) {
     var xt = xD + dW / 2, ancla = 'middle';          // que el rotulo no se salga por la derecha
     if (xt + 44 > W) { xt = W - 4; ancla = 'end'; }
-    s.push('<text class="duke-txt" x="' + xt.toFixed(1) + '" y="' + (suelo - dH - 8).toFixed(1) +
+    if (conDuke) s.push('<text class="duke-txt" x="' + xt.toFixed(1) + '" y="' + (suelo - dH - 8).toFixed(1) +
            '" text-anchor="' + ancla + '">DUKE 1,80 m</text>');
     if (alto) s.push('<text class="cota-txt" x="' + (xE + eW / 2).toFixed(1) + '" y="' + Math.max(14, suelo - eH - 8).toFixed(1) +
            '" text-anchor="middle">' + num(alto, 2) + ' m</text>');
@@ -274,6 +277,7 @@ function mueve(d) {
   ['busca', 'f-juego', 'f-tipo', 'f-estado', 'f-orden'].forEach(function (id) {
     $('#' + id).addEventListener(id === 'busca' ? 'input' : 'change', pinta);
   });
+  $('#ver-duke').addEventListener('change', pinta);
   $('#ver-origen').addEventListener('change', function () { document.body.classList.toggle('ver-origen', this.checked); });
   $('#lista').addEventListener('click', function (ev) {
     var b = ev.target.closest('.carpeta');
