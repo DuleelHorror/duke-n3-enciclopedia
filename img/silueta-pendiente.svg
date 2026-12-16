@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 70 180" width="70" height="180"><title>Foto pendiente</title>
+<defs><pattern id="t" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+<rect width="8" height="8" fill="#2b2721"/><line x1="0" y1="0" x2="0" y2="8" stroke="#4a4338" stroke-width="3"/></pattern></defs>
+<path d="M35 3 C49 3 54 15 53 27 C52 35 48 40 47 44 C58 48 65 60 65 82 L65 179 L5 179 L5 82 C5 60 12 48 23 44 C22 40 18 35 17 27 C16 15 21 3 35 3 Z" fill="url(#t)" stroke="#8a7c63" stroke-width="1.4" stroke-dasharray="4 3"/>
+<text x="35" y="118" text-anchor="middle" font-size="44" font-family="Georgia,serif" fill="#b8a888">?</text></svg>
